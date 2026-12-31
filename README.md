@@ -1,4 +1,4 @@
-# Nād.local — Private Offline Meeting Minutes
+# Nād.local - Private Offline Meeting Minutes
 
 **ML & MLOps Project** · Open-source, privacy-first Progressive Web App (PWA) for **English (`en`), Hindi (`हिन्दी`), and Gujarati (`ગુજરાતી`)** business meetings.
 
