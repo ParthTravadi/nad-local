@@ -135,6 +135,5 @@ Licensed under **GPL-3.0-or-later**. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_
 
 > **Before publishing:** Replace the two placeholder links below with your real profile URLs.
 
-- **LinkedIn:** [linkedin.com/in/YOUR-LINKEDIN-HANDLE](https://www.linkedin.com/in/YOUR-LINKEDIN-HANDLE)
-- **GitHub:** [github.com/YOUR-GITHUB-HANDLE](https://github.com/YOUR-GITHUB-HANDLE)
+- **LinkedIn:** https://www.linkedin.com/in/parthtravadi
 - **Focus:** Applied ML · MLOps · Edge / Local-First AI Cost Optimization · Private SMB Workflow Automation
