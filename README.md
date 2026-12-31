@@ -1,6 +1,6 @@
 # Nād.local — Private Offline Meeting Minutes
 
-**ML & MLOps Portfolio Project** · Open-source, privacy-first Progressive Web App (PWA) for **English (`en`), Hindi (`हिन्दी`), and Gujarati (`ગુજરાતી`)** business meetings.
+**ML & MLOps Project** · Open-source, privacy-first Progressive Web App (PWA) for **English (`en`), Hindi (`हिन्दी`), and Gujarati (`ગુજરાતી`)** business meetings.
 
 Record in-person meetings, import WhatsApp voice notes (`.opus`, `.m4a`, `.mp3`, `.wav`, `.ogg`, `.webm`), or paste rough notes and turn them into **speaker-labeled minutes, bold business action-word highlights, decisions, action items, WhatsApp/Email/Chat exports, and password-protected Indic-safe PDFs** — locally in the browser with **$0 backend cost**.
 
@@ -99,7 +99,7 @@ npm run build
 
 ---
 
-## How to Pitch This Project
+## About the Project
 
 Frame **Nād.local** as a **Local-First Applied AI & MLOps Engineering** project focused on *inference abstraction, client-side audio preprocessing, deterministic NLP guardrails, human-in-the-loop safety, edge cost optimization, and CI/CD packaging* — rather than a model-training project.
 
