@@ -131,9 +131,8 @@ Licensed under **GPL-3.0-or-later**. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_
 
 ---
 
-## Built By — Portfolio & Contact
-
-> **Before publishing:** Replace the two placeholder links below with your real profile URLs.
+## Built By
 
 - **LinkedIn:** https://www.linkedin.com/in/parthtravadi
-- **Focus:** Applied ML · MLOps · Edge / Local-First AI Cost Optimization · Private SMB Workflow Automation
+- **Substack:** https://substack.com/@hellocloudnative
+- **Focus:** Applied ML · MLOps · Multi-Cloud · FinOps · DevOps · Edge / Local-First AI Cost Optimization · Private SMB & Enterprise Workflow Automation & AI Workflows
