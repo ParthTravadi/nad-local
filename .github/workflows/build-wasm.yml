@@ -1,0 +1,43 @@
+name: Build TinyASR WASM (Optional Phase 2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tinyasr_ref:
+        description: 'Pinned commit SHA or release tag of dkaraush/tinyasr'
+        required: true
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pinned dkaraush/tinyasr
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: dkaraush/tinyasr
+          ref: ${{ github.event.inputs.tinyasr_ref }}
+          path: tinyasr-src
+
+      - name: Install Rust toolchain & wasm32 target
+        run: |
+          rustup target add wasm32-unknown-unknown
+          curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+      - name: Compile WASM (single-threaded SIMD128 for GitHub Pages compatibility)
+        working-directory: tinyasr-src
+        env:
+          RUSTFLAGS: '-C target-feature=+simd128'
+        run: |
+          wasm-pack build --release --target web --out-dir ../wasm-out
+          sha256sum ../wasm-out/* > ../wasm-out/SHA256SUMS.txt
+
+      - name: Upload compiled WASM + checksum manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tinyasr-wasm-simd128
+          path: wasm-out/
+          retention-days: 30

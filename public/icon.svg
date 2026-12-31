@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Nād.local logo">
+  <rect width="512" height="512" rx="96" fill="#0F6B52"/>
+  <rect x="64" y="64" width="384" height="384" rx="56" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4"/>
+  <text x="256" y="302" text-anchor="middle" font-family="system-ui, -apple-system, 'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="146" letter-spacing="-4" fill="#FFFFFF">Nād</text>
+  <rect x="148" y="346" width="216" height="14" rx="7" fill="#A7E3CE"/>
+  <rect x="148" y="376" width="136" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.62"/>
+</svg>

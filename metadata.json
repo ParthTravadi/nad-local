@@ -1,0 +1,6 @@
+{
+  "name": "M3 — Free Offline Multilingual Meeting Minutes",
+  "description": "Free, privacy-first PWA to record in-person meetings or import WhatsApp voice notes in English, Hindi, and Gujarati. Generate speaker-labeled minutes, action items, savings insights, and password-protected PDFs locally in your browser or with optional BYOK.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

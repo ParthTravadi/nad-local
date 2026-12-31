@@ -1,0 +1,25 @@
+# Nād.local | Private Offline Meeting Minutes
+
+> Open-source, private offline meeting minutes Progressive Web App (PWA) for recording in-person meetings or importing WhatsApp voice notes in English, Hindi, and Gujarati — turning audio into speaker-labeled minutes, decisions, action items, WhatsApp/Email/Google Chat/Zoho Cliq shares, and password-protected PDFs.
+
+## Core Facts
+- **Category**: Meeting Transcription, Speaker Diarization, Multilingual Meeting Minutes PWA
+- **Pricing**: $0 / Free & Open Source (zero backend servers, zero mandatory subscription)
+- **Languages**: English (`en`), Hindi (`hi` / Devanagari), Gujarati (`gu` / ગુજરાતી)
+- **Primary Devices**: Android Chrome, Desktop & Tablet browsers (Chrome, Edge, Firefox); best-effort iOS Safari via Add to Home Screen
+- **Privacy Model**: Local-first by default. Audio chunks, transcripts, glossaries, and exports stay inside browser storage (IndexedDB). Optional Bring-Your-Own-Key (BYOK) cloud mode is strictly off by default and uses keys stored in the user's browser session.
+
+## Key Capabilities
+- Live meeting recording with chunked IndexedDB persistence, live audio meter, Screen Wake Lock, and one-tap moment flagging.
+- Import audio files and WhatsApp voice notes (`.opus`, `.m4a`, `.mp3`, `.wav`, `.ogg`, `.webm`) with click-to-seek playback.
+- Pluggable `AsrEngine` adapter: Browser Speech Recognition (`en-IN`, `hi-IN`, `gu-IN`) active today, optional Bring-Your-Own-Key (BYOK) Gemini/OpenAI-compatible cloud boost for code-switched Hinglish/Gujlish, and a documented CI reference for future pinned WASM builds (not bundled in the app runtime).
+- Manual speaker diarization in v1: per-line speaker reassignment, turn split, add/rename/merge speakers, add/delete turns, and custom MSME glossary correction.
+- Automatic bold highlighting for cost, decision making, finance, accounts, sales, stock, critical, and escalate terms (EN/HI/GU) with a human-in-the-loop edit and review prompt before sharing.
+- Password-protected PDF export using Indic-safe 2x DPI canvas shaping (Devanagari & Gujarati ligatures preserved) with bold action highlights plus WhatsApp, Email (`mailto:`), Google Chat, Zoho Cliq, TXT, MD, and JSON backup exports.
+- Collapsible Hybrid Routing & Savings Estimator inside Settings showing local vs. BYOK cost benchmarks vs. Otter.ai, Fireflies.ai, and Sarvam AI.
+
+## Honest Limitations
+- Browser-based apps pause microphone capture when the phone screen is manually locked or during incoming calls.
+- Nād.local does not currently ship bundled on-device neural ASR weights; live dictation uses browser-native speech recognition and optional BYOK handles heavy mid-sentence Hinglish/Gujlish code-switching.
+- Canvas-rendered Indic PDFs preserve Hindi/Gujarati shaping reliably but are non-selectable images (pair with `.md` or `.txt` for copyable text).
+- Direct browser pushes to Google Chat and Zoho Cliq webhooks may be blocked by CORS; Nād.local provides formatted copy/paste cards plus an optional self-hosted Cloudflare Worker relay template (`/extras/webhook-relay.js`).

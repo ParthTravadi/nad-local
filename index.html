@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Nād.local | Private Offline Meeting Minutes</title>
+    <meta
+      name="description"
+      content="Private offline meeting minutes for English, Hindi, and Gujarati. Record meetings or import WhatsApp voice notes with manual speaker diarization, bold action highlights, and password-protected PDFs."
+    />
+    <meta name="keywords" content="Nād.local, private offline meeting minutes, offline meeting transcriber, multilingual meeting minutes, Hindi speech to text, Gujarati meeting notes, manual speaker diarization PWA, password protected PDF minutes, Otter alternative, WhatsApp voice note to summary" />
+    <meta name="author" content="Nād.local" />
+    <meta name="theme-color" content="#0F6B52" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Nād.local" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nād.local" />
+    <meta property="og:title" content="Nād.local | Private Offline Meeting Minutes" />
+    <meta
+      property="og:description"
+      content="Private offline meeting minutes for English, Hindi, and Gujarati. Record meetings or import WhatsApp voice notes with manual speaker diarization, bold action highlights, and password-protected PDFs."
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nād.local | Private Offline Meeting Minutes" />
+    <meta
+      name="twitter:description"
+      content="Private offline meeting minutes for English, Hindi, and Gujarati. Record meetings or import WhatsApp voice notes with manual speaker diarization, bold action highlights, and password-protected PDFs."
+    />
+
+    <!-- PWA & Icons -->
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- Typography (2+1 rule + Indic shaping fonts for UI & PDF rendering) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Schema.org Structured Data (SEO & GEO) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Nād.local",
+        "alternateName": "Nād.local — Private Offline Meeting Minutes",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Android, Windows, macOS, Linux, iOS, ChromeOS",
+        "description": "Open-source, private offline meeting minutes Progressive Web App for recording meetings or importing WhatsApp voice notes in English, Hindi, and Gujarati with manual speaker diarization, bold business action-word highlights, pre-share review prompts, WhatsApp/Email/Chat exports, and password-protected PDFs.",
+        "inLanguage": ["en", "hi", "gu"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Offline-capable Progressive Web App",
+          "Live recording with Screen Wake Lock and bookmarks",
+          "WhatsApp voice note and audio file import",
+          "English, Hindi, and Gujarati support",
+          "Manual speaker diarization: per-line reassignment, turn split, add/rename/merge speakers",
+          "Automatic bold highlighting for cost, decision, finance, accounts, sales, stock, critical, and escalate terms",
+          "Manual edit and review prompt before sharing externally",
+          "Custom MSME glossary correction",
+          "Password-protected encrypted PDF export with Devanagari and Gujarati shaping",
+          "WhatsApp, Email, Google Chat, and Zoho Cliq formatted exports",
+          "Optional Bring-Your-Own-Key (BYOK) hybrid routing",
+          "Local-first savings and privacy control plane"
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Nād.local upload my meeting recordings to a cloud server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Nād.local stores recordings, transcripts, and glossaries locally inside your browser using IndexedDB. An optional Bring-Your-Own-Key (BYOK) cloud mode exists for Hinglish/Gujlish accuracy and executive summaries, and it is strictly off by default."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which languages does Nād.local support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nād.local supports English, Hindi (Devanagari script), and Gujarati (Gujarati script) for UI labels, transcripts, glossary rules, and crisp canvas-rendered password-protected PDF exports."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can Nād.local transcribe WhatsApp voice notes and share minutes back to WhatsApp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can import .opus, .m4a, .mp3, .wav, .ogg, and .webm audio files directly in your browser, manually diarize speakers and review highlighted action items, copy WhatsApp-ready bold summaries, or download a password-protected PDF."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
