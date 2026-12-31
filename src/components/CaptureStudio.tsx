@@ -48,11 +48,17 @@ interface SpeechRecognitionLike {
   continuous: boolean;
   interimResults: boolean;
   processLocally?: boolean;
+  onstart: (() => void) | null;
   onresult: ((e: SpeechRecognitionResultEventLike) => void) | null;
   onerror: ((e: { error?: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+}
+
+interface SpeechRecognitionCtorLike {
+  new (): SpeechRecognitionLike;
+  available?: (opts: { langs: string[]; processLocally?: boolean }) => Promise<string>;
 }
 
 const LANG_OPTIONS: Array<{ code: LanguageCode; label: string; bcp47: string }> = [
@@ -82,6 +88,8 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
   const [interimText, setInterimText] = useState('');
   const [bookmarks, setBookmarks] = useState<MeetingBookmark[]>([]);
   const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [speechStatus, setSpeechStatus] = useState<'idle' | 'listening' | 'unavailable' | 'error'>('idle');
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Import audio state
@@ -105,6 +113,9 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
   const startTimeMsRef = useRef(0);
   const mimeTypeRef = useRef('audio/webm');
   const meterBarRef = useRef<HTMLDivElement | null>(null);
+  const restartTimerRef = useRef<number | null>(null);
+  const fatalSpeechErrorRef = useRef(false);
+  const lastFinalChunkRef = useRef('');
 
   const releaseWakeLock = async () => {
     if (wakeLockRef.current?.release) {
@@ -144,6 +155,7 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
       document.removeEventListener('visibilitychange', handleVisibility);
       recordingFlagRef.current = false;
       if (timerRef.current) window.clearInterval(timerRef.current);
+      if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current);
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       try {
         recognitionRef.current?.stop();
@@ -160,6 +172,10 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
     if (timerRef.current) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+    if (restartTimerRef.current) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
     }
     if (rafRef.current) {
       window.cancelAnimationFrame(rafRef.current);
@@ -198,6 +214,10 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
       setLiveTranscript('');
       setInterimText('');
       setElapsedSec(0);
+      setSpeechStatus('idle');
+      setSpeechNotice(null);
+      fatalSpeechErrorRef.current = false;
+      lastFinalChunkRef.current = '';
 
       const mimeType = getSupportedRecordingMimeType();
       mimeTypeRef.current = mimeType || 'audio/webm';
@@ -254,62 +274,161 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
       // Optional browser live SpeechRecognition
       if (useLiveSpeech && engineId === 'web-speech') {
         const winAny = window as Window & {
-          SpeechRecognition?: new () => SpeechRecognitionLike;
-          webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+          SpeechRecognition?: SpeechRecognitionCtorLike;
+          webkitSpeechRecognition?: SpeechRecognitionCtorLike;
         };
         const SpeechCtor = winAny.SpeechRecognition || winAny.webkitSpeechRecognition;
-        if (SpeechCtor) {
-          try {
-            const rec = new SpeechCtor();
-            const bcp = LANG_OPTIONS.find((l) => l.code === language)?.bcp47 || 'en-IN';
-            rec.lang = bcp;
-            rec.continuous = true;
-            rec.interimResults = true;
-            if ('processLocally' in rec) {
-              try {
-                rec.processLocally = true;
-              } catch {
-                // Ignore if unsupported
+        if (!SpeechCtor) {
+          setSpeechStatus('unavailable');
+          setSpeechNotice(
+            'Live dictation is not supported in this browser (use Chrome or Edge). Audio is still recording locally.'
+          );
+        } else {
+          const bcp = LANG_OPTIONS.find((l) => l.code === language)?.bcp47 || 'en-IN';
+          let localPackReady = false;
+          if (typeof SpeechCtor.available === 'function') {
+            try {
+              const availability = await SpeechCtor.available({ langs: [bcp], processLocally: true });
+              localPackReady = availability === 'available';
+            } catch {
+              localPackReady = false;
+            }
+          }
+
+          const startRecognition = (useLocalOnly: boolean) => {
+            if (!recordingFlagRef.current) return;
+            try {
+              const rec = new SpeechCtor();
+              rec.lang = bcp;
+              rec.continuous = true;
+              rec.interimResults = true;
+              if ('processLocally' in rec) {
+                try {
+                  rec.processLocally = useLocalOnly;
+                } catch {
+                  // Ignore if readonly/unsupported
+                }
+              }
+
+              rec.onstart = () => {
+                setSpeechStatus('listening');
+                setSpeechNotice(
+                  useLocalOnly
+                    ? `Listening on-device (${bcp})...`
+                    : `Listening via browser speech (${bcp})...`
+                );
+              };
+
+              rec.onresult = (event) => {
+                let finalChunk = '';
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                  const text = event.results[i][0]?.transcript || '';
+                  if (event.results[i].isFinal) {
+                    finalChunk += `${text.trim()} `;
+                  } else {
+                    interim += text;
+                  }
+                }
+                const trimmedFinal = finalChunk.trim();
+                if (trimmedFinal && trimmedFinal !== lastFinalChunkRef.current) {
+                  lastFinalChunkRef.current = trimmedFinal;
+                  const stamp = formatTimestamp(
+                    Math.floor((Date.now() - startTimeMsRef.current) / 1000)
+                  );
+                  setLiveTranscript((prev) =>
+                    prev
+                      ? `${prev}\n[${stamp}] Speaker 1: ${trimmedFinal}`
+                      : `[${stamp}] Speaker 1: ${trimmedFinal}`
+                  );
+                }
+                setInterimText(interim);
+              };
+
+              rec.onerror = (ev) => {
+                const code = ev?.error || '';
+                if (code === 'no-speech' || code === 'aborted') {
+                  return;
+                }
+                if (code === 'language-not-supported' && useLocalOnly) {
+                  // Detach handlers on the failing instance before falling back
+                  rec.onend = null;
+                  rec.onerror = null;
+                  try {
+                    rec.stop();
+                  } catch {
+                    // Ignore
+                  }
+                  startRecognition(false);
+                  return;
+                }
+                if (code === 'language-not-supported') {
+                  fatalSpeechErrorRef.current = true;
+                  setSpeechStatus('error');
+                  setSpeechNotice(
+                    `Live dictation is unavailable for ${bcp} in this browser. Try English or Paste Notes — audio is still recording.`
+                  );
+                  return;
+                }
+                if (code === 'not-allowed' || code === 'service-not-allowed') {
+                  fatalSpeechErrorRef.current = true;
+                  setSpeechStatus('error');
+                  setSpeechNotice(
+                    'Speech recognition was blocked by browser permissions or privacy settings. Audio is still recording locally.'
+                  );
+                  return;
+                }
+                if (code === 'audio-capture') {
+                  fatalSpeechErrorRef.current = true;
+                  setSpeechStatus('error');
+                  setSpeechNotice(
+                    'This browser could not share the microphone between recording and live dictation. Audio is still recording safely.'
+                  );
+                  return;
+                }
+                if (code === 'network') {
+                  setSpeechStatus('error');
+                  setSpeechNotice(
+                    'Live dictation needs an internet connection on this browser. Audio is still recording locally.'
+                  );
+                  return;
+                }
+                setSpeechStatus('error');
+                setSpeechNotice(
+                  `Live dictation paused (${code || 'error'}). Audio is still recording locally.`
+                );
+              };
+
+              rec.onend = () => {
+                if (recordingFlagRef.current && !fatalSpeechErrorRef.current) {
+                  if (restartTimerRef.current) window.clearTimeout(restartTimerRef.current);
+                  restartTimerRef.current = window.setTimeout(() => {
+                    if (!recordingFlagRef.current || fatalSpeechErrorRef.current) return;
+                    try {
+                      rec.start();
+                    } catch {
+                      // Ignore rapid restart contention
+                    }
+                  }, 300);
+                }
+              };
+
+              recognitionRef.current = rec;
+              rec.start();
+            } catch {
+              if (useLocalOnly) {
+                startRecognition(false);
+              } else {
+                fatalSpeechErrorRef.current = true;
+                setSpeechStatus('error');
+                setSpeechNotice(
+                  'Could not start live dictation in this browser. Audio is still recording locally.'
+                );
               }
             }
-            rec.onresult = (event) => {
-              let finalChunk = '';
-              let interim = '';
-              for (let i = event.resultIndex; i < event.results.length; i++) {
-                const text = event.results[i][0]?.transcript || '';
-                if (event.results[i].isFinal) {
-                  finalChunk += `${text.trim()} `;
-                } else {
-                  interim += text;
-                }
-              }
-              if (finalChunk.trim()) {
-                const stamp = formatTimestamp(
-                  Math.floor((Date.now() - startTimeMsRef.current) / 1000)
-                );
-                setLiveTranscript((prev) =>
-                  prev ? `${prev}\n[${stamp}] Speaker 1: ${finalChunk.trim()}` : `[${stamp}] Speaker 1: ${finalChunk.trim()}`
-                );
-              }
-              setInterimText(interim);
-            };
-            rec.onerror = () => {
-              // Keep recording audio cleanly even if SpeechRecognition stops
-            };
-            rec.onend = () => {
-              if (recordingFlagRef.current) {
-                try {
-                  rec.start();
-                } catch {
-                  // Ignore rapid restart error
-                }
-              }
-            };
-            recognitionRef.current = rec;
-            rec.start();
-          } catch {
-            // Continue audio-only recording
-          }
+          };
+
+          startRecognition(localPackReady);
         }
       }
     } catch (err) {
@@ -328,12 +447,18 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
     setIsRecording(false);
     setIsSaving(true);
 
+    if (restartTimerRef.current) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
     try {
       recognitionRef.current?.stop();
     } catch {
       // Ignore
     }
     recognitionRef.current = null;
+    setSpeechStatus('idle');
+    setSpeechNotice(null);
 
     const recorder = mediaRecorderRef.current;
     const blob = await new Promise<Blob | null>((resolve) => {
@@ -707,6 +832,19 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
               </div>
             </div>
 
+            {speechNotice && isRecording && (
+              <p
+                role="status"
+                className={`rounded-lg px-3.5 py-2 text-xs font-medium ${
+                  speechStatus === 'listening'
+                    ? 'bg-brand-soft text-brand'
+                    : 'bg-warn-soft text-warn'
+                }`}
+              >
+                {speechNotice}
+              </p>
+            )}
+
             {(liveTranscript || interimText) && (
               <div className="space-y-1.5">
                 <p className="text-xs font-medium text-ink-muted">Live draft transcript</p>
@@ -718,8 +856,10 @@ export const CaptureStudio: React.FC<CaptureStudioProps> = ({
             )}
 
             <p className="text-xs text-ink-muted leading-relaxed">
-              Note: Chrome’s built-in Speech Recognition may process audio using OS or cloud services unless
-              <span className="font-mono"> processLocally</span> is supported by your browser. Keep the screen unlocked during long meetings.
+              Note: Live dictation uses Chrome/Edge’s built-in Speech Recognition (on-device if the
+              language pack is already installed, otherwise via the browser’s speech service requiring
+              internet). Audio recordings always stay locally inside your browser. Keep the screen
+              unlocked during long meetings.
             </p>
           </div>
         )}

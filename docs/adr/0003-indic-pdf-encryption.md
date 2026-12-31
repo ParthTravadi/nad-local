@@ -8,4 +8,4 @@ Render meeting minutes onto 2× DPI A4 `<canvas>` elements using browser HarfBuz
 
 ## Consequences
 - Hindi and Gujarati scripts render cleanly in WhatsApp, Gmail, iOS Files, and Adobe viewers.
-- Trade-off: rasterized pages are non-selectable images; portable `.txt`, `.md`, and `.srt` exports ship alongside for copyable text and search.
+- Trade-off: rasterized pages are non-selectable images; portable `.txt` and `.md` exports ship alongside for copyable text and search.
