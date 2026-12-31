@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, WifiOff } from 'lucide-react';
+import { Download, Search, WifiOff, X } from 'lucide-react';
 import type {
   ByokConfig,
   GlossaryEntry,
@@ -32,7 +32,7 @@ import {
   saveByokConfig,
 } from './utils/engines';
 import { formatDuration } from './utils/minutes';
-import { useOnlineStatus } from './hooks/usePWAInstall';
+import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { TopBar } from './components/TopBar';
 import { MobileNav } from './components/MobileNav';
 import { CaptureStudio } from './components/CaptureStudio';
@@ -53,8 +53,10 @@ export default function App() {
   const [byokConfig, setByokConfig] = useState<ByokConfig>(DEFAULT_BYOK_CONFIG);
   const [isLoading, setIsLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [installDismissed, setInstallDismissed] = useState(false);
 
   const isOnline = useOnlineStatus();
+  const { isInstallable, install } = usePWAInstall();
   const strings = UI_STRINGS[uiLocale];
 
   const notify = useCallback((message: string) => {
@@ -246,6 +248,34 @@ export default function App() {
         >
           <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{strings.offlineBanner}</span>
+        </div>
+      )}
+
+      {isInstallable && !installDismissed && (
+        <div className="bg-brand-soft border-b border-brand/20 px-4 py-2">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm font-medium text-ink">
+              Install <span className="text-brand font-semibold">Nād.local</span> for faster launch &amp; offline access.
+            </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => void install()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover cursor-pointer whitespace-nowrap min-h-[34px]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                {strings.installApp}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInstallDismissed(true)}
+                aria-label="Dismiss install banner"
+                className="rounded-lg p-1.5 text-ink-muted hover:text-ink hover:bg-surface/70 cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

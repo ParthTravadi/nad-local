@@ -3,7 +3,7 @@
  * Never caches third-party API calls or BYOK requests.
  */
 
-const CACHE_VERSION = 'nad-local-shell-v3';
+const CACHE_VERSION = 'nad-local-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',

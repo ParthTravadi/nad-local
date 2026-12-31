@@ -43,12 +43,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [storageInfo, setStorageInfo] = useState({ usageBytes: 0, quotaBytes: 0, persisted: false });
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [hoursPerMonth, setHoursPerMonth] = useState(20);
   const [seats, setSeats] = useState(5);
   const [localSharePct, setLocalSharePct] = useState(80);
 
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const caps = useMemo(() => detectDeviceCapabilities(), []);
   const savings = useMemo(
     () => calculateSavings(hoursPerMonth, seats, localSharePct),
@@ -159,7 +160,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 Install on iPhone / iPad
               </button>
             ) : (
-              <span className="text-xs text-ink-muted">Use browser menu → Install app</span>
+              <button
+                type="button"
+                onClick={() => setShowInstallHelp((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle cursor-pointer whitespace-nowrap min-h-[40px]"
+              >
+                {showInstallHelp ? 'Hide Steps' : isAndroid ? 'How to Install' : 'Install Steps'}
+              </button>
             )}
           </div>
         )}
@@ -169,6 +176,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             1. Tap the <strong>Share</strong> button in Safari. 2. Choose{' '}
             <strong>Add to Home Screen</strong>. 3. Open Nād.local from your Home Screen for standalone
             offline storage.
+          </div>
+        )}
+
+        {!isInstalled && !isInstallable && !isIOS && showInstallHelp && (
+          <div className="rounded-lg bg-surface-subtle p-4 text-sm text-ink-secondary space-y-2">
+            <p className="font-medium text-ink">
+              {isAndroid ? 'Installing on Android Chrome' : 'Installing on Desktop / Android'}
+            </p>
+            <ul className="list-disc pl-5 space-y-1 text-xs leading-relaxed">
+              <li>
+                <strong>Incognito mode blocks installation:</strong> Chrome disables app installation
+                and offline service workers in Incognito tabs. Open Nād.local in a{' '}
+                <strong>normal tab</strong>.
+              </li>
+              <li>
+                Tap the browser menu (<strong>⋮</strong>) →{' '}
+                <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+              </li>
+              <li>
+                If you dismissed the prompt earlier, refresh the page in a normal tab after visiting
+                once—or check if Nād.local is already in your app drawer.
+              </li>
+            </ul>
           </div>
         )}
       </section>
